@@ -296,6 +296,87 @@ function updateActiveNavigation() {
     window.addEventListener('scroll', handleScroll);
 }
 
+// ===== CHATBASE USER IDENTIFICATION =====
+// Función para identificar usuarios en Chatbase
+function initChatbaseUserIdentification() {
+    let retryCount = 0;
+    const maxRetries = 5;
+    
+    // Esperamos a que Chatbase esté disponible
+    const checkChatbase = () => {
+        if (window.chatbase && typeof window.chatbase === 'function') {
+            // Simulamos un usuario (en un caso real, obtendrías esto del servidor)
+            const mockUser = {
+                id: 'user_' + Date.now(),
+                email: 'visitor@example.com',
+                name: 'Visitante del Portafolio'
+            };
+            
+            // Identificamos al usuario con Chatbase
+            try {
+                window.chatbase('identify', {
+                    user_id: mockUser.id,
+                    email: mockUser.email,
+                    name: mockUser.name,
+                    // Puedes agregar más atributos personalizados aquí
+                    visit_type: 'portfolio_visitor',
+                    source: 'website'
+                });
+                
+                console.log('Usuario identificado en Chatbase:', mockUser);
+            } catch (error) {
+                console.error('Error al identificar usuario en Chatbase:', error);
+            }
+        } else {
+            retryCount++;
+            if (retryCount < maxRetries) {
+                // Si Chatbase no está disponible, reintentamos en 2 segundos
+                console.log(`Chatbase no disponible, reintentando... (${retryCount}/${maxRetries})`);
+                setTimeout(checkChatbase, 2000);
+            } else {
+                console.warn('Chatbase no se pudo cargar después de varios intentos. El chat puede no estar disponible.');
+            }
+        }
+    };
+    
+    // Iniciamos la verificación
+    checkChatbase();
+}
+
+// ===== FUNCIÓN PARA OBTENER TOKEN DE USUARIO =====
+// Esta función simula la obtención de un token del servidor
+// En un caso real, harías una llamada a tu API
+async function getUserToken() {
+    try {
+        // Simulamos una llamada al servidor
+        // En un caso real, esto sería algo como:
+        // const response = await fetch('/api/get-user-token');
+        // const data = await response.json();
+        // return data.token;
+        
+        // Por ahora, retornamos un token simulado
+        const mockToken = 'mock_token_' + Date.now();
+        return mockToken;
+    } catch (error) {
+        console.error('Error al obtener token de usuario:', error);
+        return null;
+    }
+}
+
+// ===== FUNCIÓN PARA IDENTIFICAR USUARIO CON TOKEN =====
+// Función para identificar usuario usando token JWT (implementación completa)
+async function identifyUserWithToken() {
+    try {
+        const token = await getUserToken();
+        if (token && window.chatbase) {
+            window.chatbase('identify', { token });
+            console.log('Usuario identificado con token en Chatbase');
+        }
+    } catch (error) {
+        console.error('Error al identificar usuario con token:', error);
+    }
+}
+
 // ===== INICIALIZACIÓN COMPLETA =====
 // Ejecutamos todas las funciones adicionales cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', function() {
@@ -304,6 +385,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Inicializamos la navegación activa
     updateActiveNavigation();
+    
+    // Inicializamos la identificación de Chatbase
+    initChatbaseUserIdentification();
     
     // Agregamos un efecto de carga suave
     document.body.style.opacity = '0';

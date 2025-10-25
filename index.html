@@ -265,5 +265,60 @@
 
     <!-- Enlace al archivo JavaScript -->
     <script src="script.js"></script>
+    
+    <!-- Chatbase Script with Error Handling -->
+    <script>
+    (function(){
+        if(!window.chatbase||window.chatbase("getState")!=="initialized"){
+            window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})
+        }
+        
+        const onLoad=function(){
+            const script=document.createElement("script");
+            script.src="https://www.chatbase.co/embed.min.js";
+            script.id="7_9Kt0A1K-L_E1PKm2z8U";
+            script.domain="www.chatbase.co";
+            
+            // Add error handling for script loading
+            script.onerror = function() {
+                console.warn('Chatbase script failed to load, retrying in 3 seconds...');
+                setTimeout(() => {
+                    // Retry loading the script
+                    const retryScript = document.createElement("script");
+                    retryScript.src = "https://www.chatbase.co/embed.min.js";
+                    retryScript.id = "7_9Kt0A1K-L_E1PKm2z8U";
+                    retryScript.domain = "www.chatbase.co";
+                    retryScript.onerror = function() {
+                        console.error('Chatbase script failed to load after retry. Please check your internet connection.');
+                    };
+                    document.body.appendChild(retryScript);
+                }, 3000);
+            };
+            
+            // Add timeout for script loading
+            script.ontimeout = function() {
+                console.warn('Chatbase script loading timeout, retrying...');
+                setTimeout(() => {
+                    const timeoutScript = document.createElement("script");
+                    timeoutScript.src = "https://www.chatbase.co/embed.min.js";
+                    timeoutScript.id = "7_9Kt0A1K-L_E1PKm2z8U";
+                    timeoutScript.domain = "www.chatbase.co";
+                    document.body.appendChild(timeoutScript);
+                }, 2000);
+            };
+            
+            // Set timeout for the script
+            script.timeout = 10000; // 10 seconds timeout
+            
+            document.body.appendChild(script);
+        };
+        
+        if(document.readyState==="complete"){
+            onLoad()
+        }else{
+            window.addEventListener("load",onLoad)
+        }
+    })();
+    </script>
 </body>
 </html>
